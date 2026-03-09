@@ -22,7 +22,7 @@ cp -r skills/folder your-project/.agents/skills/
 
 **方式二：全局安装**
 
-将 Skill 复制到对应 AI 编程工具的全局 Skills 目录。各平台安装位置请参考官方文档：
+将 Skill 复制到对应 AI Agent的全局 Skills 目录。各平台安装位置请参考官方文档：
 
 | 平台 | 文档链接 |
 |------|--------|

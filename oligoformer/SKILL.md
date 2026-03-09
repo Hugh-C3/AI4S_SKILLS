@@ -83,19 +83,6 @@ cd /home/show/OligoFormer
 wget 'https://cloud.tsinghua.edu.cn/f/46d71884ee8848b3a958/?dl=1' -O RNA-FM.tar.gz
 tar -zxf RNA-FM.tar.gz
 
-# 放宽 RNA-FM 的 setup.py 版本限制
-cd RNA-FM
-sed -i "s/'numpy==1.22.0'/'numpy'/; s/'pandas==1.3.1'/'pandas'/; s/'tqdm==4.62'/'tqdm'/; s/'scikit-learn==0.24'/'scikit-learn'/" setup.py
-
-# 安装 RNA-FM
-pip install -e . -i https://repo.huaweicloud.com/repository/pypi/simple/
-
-# 安装 RNA-FM 额外依赖
-pip install hydra-core omegaconf pyyaml \
-    -i https://repo.huaweicloud.com/repository/pypi/simple/
-
-cd /home/show/OligoFormer
-```
 
 ### 5. 验证 torch_npu 可用
 
@@ -138,27 +125,6 @@ sed -i '1i import torch_npu\nfrom torch_npu.contrib import transfer_to_npu' scri
 sed -i 's/os.environ\["CUDA_VISIBLE_DEVICES"\] = str(Args.cuda)/os.environ["CUDA_VISIBLE_DEVICES"] = str(Args.cuda)\n\tos.environ["ASCEND_RT_VISIBLE_DEVICES"] = str(Args.cuda)/' \
     scripts/train.py scripts/test.py scripts/test_single.py scripts/train_single.py
 ```
-
-#### 6.3 适配 RNA-FM 推理脚本
-
-在 `RNA-FM/redevelop/launch/predict.py` 顶部注入 torch_npu：
-
-```bash
-sed -i '1i import torch_npu\nfrom torch_npu.contrib import transfer_to_npu' \
-    RNA-FM/redevelop/launch/predict.py
-```
-
-在 predict.py 中 `CUDA_VISIBLE_DEVICES` 设置行后追加 `ASCEND_RT_VISIBLE_DEVICES`：
-
-```bash
-sed -i "/os.environ\['CUDA_VISIBLE_DEVICES'\]/a\        os.environ['ASCEND_RT_VISIBLE_DEVICES'] = \",\".join(\"%s\"%i for i in cfg.MODEL.DEVICE_ID)" \
-    RNA-FM/redevelop/launch/predict.py
-```
-
-#### 6.4 修改 RNA-FM Shell 脚本
-
-修改 `scripts/RNA-FM.sh` 和 `scripts/RNA-FM-features.sh`，
-使用 conda 环境的完整 Python 路径并 source CANN 环境：
 
 ```bash
 # 添加 CANN 环境 source
