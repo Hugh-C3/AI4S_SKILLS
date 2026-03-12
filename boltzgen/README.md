@@ -17,7 +17,7 @@ Boltzgen的源码已经克隆在/home//workspace/boltzgen，根据SKILL，新建
 ## 结果
 通过Agent自动部署，自动/手动验证成功
 ### 自动部署结果
-![image0](D:\gitcode_code\AscendSkills\boltzgen\image0.png)
+![image0](image0.png)
 
 
 ### 后续直接复现可用命令：
@@ -34,5 +34,5 @@ boltzgen run example/vanilla_protein/1g13prot.yaml \
   --devices 1 \
   --num_workers 0
 ```
-![image1](D:\gitcode_code\AscendSkills\boltzgen\image1.png)
+![image1](image1.png)
 
