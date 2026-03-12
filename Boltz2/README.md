@@ -17,7 +17,7 @@ Boltz2的源码已经克隆在/home//workspace/boltz，根据SKILL，新建一�
 ## 结果
 通过Agent自动部署，自动/手动验证成功
 ### 自动部署结果
-![image1](D:\gitcode_code\AscendSkills\Boltz2\image1.png)
+![image1](image1.png)
 
 
 ### 后续直接复现可用命令：
@@ -31,5 +31,5 @@ boltz predict examples/prot_no_msa.yaml \
   --out_dir ./boltz_npu_output_e2e \
   --num_workers 0
 ```
-![image0](D:\gitcode_code\AscendSkills\Boltz2\image0.png)
+![image0](image0.png)
 
