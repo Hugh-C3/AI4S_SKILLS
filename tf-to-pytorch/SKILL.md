@@ -14,7 +14,8 @@ description: >
 
 A systematic approach to converting TF/Keras models to PyTorch with
 numerical precision verification. Derived from real production experience
-converting ProteinBERT (6-layer attention model, 16M params, 145 weight arrays).
+converting ProteinBERT (6-layer attention model, 16M params, 145 weight arrays)
+and DeepFRI (GCN + CNN protein function prediction with CuDNNLSTM language model).
 
 ## When to Use
 
@@ -105,6 +106,61 @@ out = F.gelu(self.conv(seq_t)).transpose(1, 2)  # back to (batch, length, channe
 > **⚠️ CRITICAL**: Always set `nn.LayerNorm(dim, eps=1e-3)` to match TF default.
 > This 100x epsilon difference propagates through deep networks and causes
 > massive numerical divergence. This is the #1 most common silent bug.
+
+### BatchNormalization / BatchNorm
+
+| Property | TF/Keras | PyTorch |
+|----------|----------|--------|
+| Class | `keras.layers.BatchNormalization` | `nn.BatchNorm1d` / `nn.BatchNorm2d` |
+| **Default epsilon** | **1e-3 (0.001)** | **1e-5 (0.00001)** |
+| Default momentum | 0.99 (as `momentum`) | 0.1 (as `1 - momentum`) |
+| Weight names | `gamma`, `beta`, `moving_mean`, `moving_variance` | `weight`, `bias`, `running_mean`, `running_var` |
+| Weight conversion | Direct copy | Direct copy |
+
+> **⚠️ CRITICAL**: Same 100x epsilon trap as LayerNorm. Always set
+> `nn.BatchNorm1d(dim, eps=1e-3)`. When BN `moving_variance` contains
+> near-zero values (common after training), the wrong epsilon causes
+> division-by-near-zero → output explodes → softmax saturates to 0/1
+> → model outputs all zeros. This was the #1 bug in DeepFRI CNN conversion.
+
+### CuDNNLSTM / LSTM
+
+TF `CuDNNLSTM` is a GPU-optimized LSTM with different weight layout than
+standard `keras.layers.LSTM`. It's commonly found in older TF models.
+
+| Property | TF CuDNNLSTM | TF Keras LSTM | PyTorch `nn.LSTM` |
+|----------|-------------|---------------|-------------------|
+| Kernel shape | `(input, 4*H)` | `(input, 4*H)` | `weight_ih: (4*H, input)` |
+| Recurrent kernel | `(H, 4*H)` | `(H, 4*H)` | `weight_hh: (4*H, H)` |
+| **Bias shape** | **`(8*H,)`** ← two groups | `(4*H,)` single | `bias_ih: (4*H,)` + `bias_hh: (4*H,)` |
+| Recurrent activation | sigmoid (fixed) | configurable | sigmoid (default) |
+
+**CuDNNLSTM weight conversion:**
+```python
+# Kernel and recurrent kernel: just transpose
+pt_weight_ih = tf_kernel.T           # (input, 4*H) -> (4*H, input)
+pt_weight_hh = tf_recurrent_kernel.T # (H, 4*H) -> (4*H, H)
+
+# Bias: CuDNNLSTM stores TWO bias groups concatenated
+# bias[:4*H] = input-hidden bias,  bias[4*H:] = hidden-hidden bias
+pt_bias_ih = tf_bias[:4 * hidden_dim]
+pt_bias_hh = tf_bias[4 * hidden_dim:]
+```
+
+**Standard Keras LSTM weight conversion:**
+```python
+pt_weight_ih = tf_kernel.T
+pt_weight_hh = tf_recurrent_kernel.T
+pt_bias_ih = tf_bias                       # single group (4*H,)
+pt_bias_hh = np.zeros(4 * hidden_dim)     # PyTorch needs both; set hh to zero
+```
+
+> **⚠️ WARNING**: CuDNNLSTM models are **GPU-only** weights. When converted to
+> PyTorch `nn.LSTM`, the output is mathematically equivalent per-step, but
+> accumulated floating-point differences over long sequences can be amplified
+> by downstream layers (e.g. graph convolutions). If the original model has
+> both GPU (CuDNNLSTM) and CPU (standard LSTM) versions, prefer the CPU version
+> for non-CUDA deployments (e.g. Ascend NPU).
 
 ### GELU Activation
 
@@ -197,8 +253,13 @@ For each weight array:
 - [ ] Dense bias: direct copy
 - [ ] Conv1D kernel: **transpose** `np.transpose(w, (2,1,0))`
 - [ ] Conv1D bias: direct copy
-- [ ] LayerNorm gamma/beta: direct copy
+- [ ] LayerNorm gamma/beta: direct copy, **set eps=1e-3**
+- [ ] BatchNorm gamma/beta/moving_mean/moving_var: direct copy, **set eps=1e-3**
 - [ ] Embedding: direct copy (no transpose)
+- [ ] CuDNNLSTM kernel/recurrent_kernel: **transpose** `.T`
+- [ ] CuDNNLSTM bias `(8*H,)`: **split** into `bias_ih[:4H]` + `bias_hh[4H:]`
+- [ ] Standard LSTM kernel/recurrent_kernel: **transpose** `.T`
+- [ ] Standard LSTM bias `(4*H,)`: copy to `bias_ih`, set `bias_hh` to zeros
 - [ ] Custom attention weights (Wq/Wk/Wv): usually direct copy, but verify shape
 
 ## Step 5: Layer-by-Layer Verification
@@ -232,11 +293,12 @@ global-merge1-norm-b1:  GPU mean=-0.031465 NPU mean=0.017317  ❌ DIVERGED
 
 ### Common Divergence Sources (ranked by frequency)
 
-1. **einsum dimension mismatch** (K.dot semantics) - causes total output corruption
-2. **LayerNorm epsilon** (1e-3 vs 1e-5) - causes gradual drift amplified through layers
-3. **Conv1D weight transpose wrong** - causes garbage output from convolutions
-4. **Dense weight not transposed** - causes completely wrong linear projections
-5. **Activation variant mismatch** (approximate vs exact GELU) - minor drift
+1. **Normalization epsilon** (LayerNorm/BatchNorm 1e-3 vs 1e-5) - causes output explosion or gradual drift
+2. **einsum dimension mismatch** (K.dot semantics) - causes total output corruption
+3. **CuDNNLSTM bias splitting** (8*H bias not split into ih+hh) - causes wrong LSTM output
+4. **Conv1D weight transpose wrong** - causes garbage output from convolutions
+5. **Dense weight not transposed** - causes completely wrong linear projections
+6. **Activation variant mismatch** (approximate vs exact GELU) - minor drift
 
 ## Step 6: Fine-tuning Verification
 
@@ -278,8 +340,27 @@ nn.LayerNorm(dim, eps=1e-3)  # MUST set eps to match TF
 pt_weight = tf_gamma
 pt_bias = tf_beta
 
+# BatchNorm
+nn.BatchNorm1d(dim, eps=1e-3)  # MUST set eps to match TF
+pt_weight = tf_gamma
+pt_bias = tf_beta
+pt_running_mean = tf_moving_mean
+pt_running_var = tf_moving_variance
+
 # Embedding
 pt_weight = tf_embeddings  # no transpose
+
+# CuDNNLSTM (bias shape 8*H)
+pt_weight_ih = tf_kernel.T
+pt_weight_hh = tf_recurrent_kernel.T
+pt_bias_ih = tf_bias[:4*H]
+pt_bias_hh = tf_bias[4*H:]
+
+# Standard Keras LSTM (bias shape 4*H)
+pt_weight_ih = tf_kernel.T
+pt_weight_hh = tf_recurrent_kernel.T
+pt_bias_ih = tf_bias
+pt_bias_hh = np.zeros(4*H)
 
 # K.dot(S[b,l,s], W[h,s,v]) -> einsum('bls,hsv->blhv', S, W)
 # K.dot contracts last dim of A with second-to-last dim of B
