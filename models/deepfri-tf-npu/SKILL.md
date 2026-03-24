@@ -179,7 +179,7 @@ compare("cpu_result", "npu_result")
 
 ## 精度对比结果
 
-### CNN 模型（序列输入，CPU vs NPU Ascend910）
+### CNN 模型（-s 序列输入，CPU vs NPU Ascend910）
 
 | Ontology | max_diff | mean_diff | cosine_sim | 状态 |
 |----------|----------|-----------|------------|------|
@@ -201,11 +201,20 @@ query_prot GO:0015318 0.20254 inorganic molecular entity transmembrane transport
 query_prot GO:0008324 0.19642 cation transmembrane transporter activity
 ```
 
+### GCN 模型（--cmap / -pdb 接触图输入，CPU vs NPU Ascend910）
+
+| 蛋白 | 输入 | Top-1 GO term (CPU) | Score CPU | Score NPU | 排名一致 |
+|-------|------|---------------------|-----------|-----------|---------|
+| 1S3P-A | npz cmap | GO:0032553 ribonucleotide binding | 0.89507 | 0.88551 | ✅ |
+| 1S3P-A | pdb file | GO:0032553 ribonucleotide binding | 0.89507 | 0.88579 | ✅ |
+
+GCN 模型需要 CuDNNLSTM → 标准 LSTM 权重转换（自动处理，详见下文）。
+
 ---
 
 ## 关键适配点
 
-### 1. npu_device 初始化（唯一必须修改的代码）
+### 1. npu_device 初始化
 
 ```python
 import npu_device
@@ -215,7 +224,24 @@ npu_device.open().as_default()
 - 必须在 `import tensorflow` 之后、模型加载之前调用
 - 调用后 TF 默认设备变为 NPU，所有 Keras 算子自动调度到 NPU
 
-### 2. 自定义 Layer 兼容性
+### 2. CuDNNLSTM → 标准 LSTM 自动转换（GCN 模型核心修改）
+
+GPU 版 GCN 模型内嵌 CuDNNLSTM 语言模型，该算子在 NPU/CPU 上均无 kernel。
+修改 `Predictor.py` 添加自动兼容加载逻辑：
+
+1. 检测 HDF5 中 LSTM bias 形状是否为 `(8*H,)`（CuDNNLSTM 特征）
+2. Monkey-patch `CuDNNLSTM` 类为标准 `tf.keras.layers.LSTM` wrapper
+3. 从 config 重建模型架构（不加载权重）
+4. 用 `load_weights(by_name=True, skip_mismatch=True)` 加载非 LSTM 权重
+5. 手动转换 LSTM 权重：`bias[:4*H] + bias[4*H:]` 合并为 `(4*H,)` bias
+
+```python
+def _convert_cudnn_weights_to_lstm(kernel, recurrent, bias):
+    h = bias.shape[0] // 8
+    return [kernel, recurrent, bias[:4*h] + bias[4*h:]]
+```
+
+### 3. 自定义 Layer 兼容性
 
 DeepFRI 的自定义层（`MultiGraphConv`、`GraphConv`、`FuncPredictor`、`SumPooling`）
 均使用标准 TF 原语（`tf.matmul`、`tf.reduce_sum`、`tf.keras.backend.batch_dot` 等），
@@ -266,9 +292,8 @@ BatchNorm 使用 `moving_mean/moving_variance` 而非批统计量，NPU 上行�
 | 文件 | 改动 | 说明 |
 |------|------|------|
 | `predict.py` | 修改 | 添加 `--npu` 参数和 `npu_device.open()` 初始化（+6 行） |
+| `deepfrier/Predictor.py` | 修改 | 添加 CuDNNLSTM→LSTM 自动兼容加载逻辑（+80 行） |
 | `verify_accuracy.py` | 新增 | CPU vs NPU 精度对比验证脚本 |
-
-**其他文件均未修改**。
 
 ---
 
