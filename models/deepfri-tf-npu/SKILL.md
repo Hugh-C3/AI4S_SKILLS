@@ -115,7 +115,6 @@ if args.npu:
 ```
 
 **无需修改的文件**（直接兼容 NPU）：
-- `deepfrier/Predictor.py` — 模型加载和推理
 - `deepfrier/layers.py` — 自定义图卷积层
 - `deepfrier/utils.py` — 数据处理工具
 - `deepfrier/DeepFRI.py` — 模型定义
