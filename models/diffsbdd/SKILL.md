@@ -1,13 +1,13 @@
 ---
-name: diffsbdd-npu-migrate
-description: >
-  DiffSBDD 昇腾 NPU 迁移 Skill。将 DiffSBDD（基于等变扩散模型的结构化药物设计）
-  从 CUDA 迁移到华为昇腾 NPU（Ascend910 系列）。涵盖环境搭建、依赖安装、
-  torch_scatter 源码编译、代码适配及 de novo 推理验证全流程。
-metadata:
-  short-description: DiffSBDD 昇腾 NPU 迁移落地手册
-  category: NPU-Migration
-  tags: [ascend, npu, migration, diffsbdd, drug-design, diffusion]
+name: ai-for-science-diffsbdd
+description: DiffSBDD 昇腾 NPU 迁移 Skill，适用于将基于等变扩散模型的结构化药物设计项目从 CUDA 迁移到华为 Ascend NPU，覆盖环境搭建、依赖安装、torch_scatter 源码编译、代码适配以及 de novo 推理验证。
+keywords:
+  - ai-for-science
+  - diffsbdd
+  - drug-design
+  - diffusion
+  - torch-scatter
+  - ascend
 ---
 
 # DiffSBDD 昇腾 NPU 迁移 Skill
@@ -150,3 +150,11 @@ python generate_ligands.py checkpoints/crossdocked_fullatom_cond.ckpt \
 | `__init__.py` | `analysis/` 和 `analysis/SA_Score/` 缺少 `__init__.py` |
 | fp64 精度 | Ascend910 不支持 double，自动降级为 fp32，扩散模型比较分布指标即可 |
 | transfer_to_npu | 自动处理所有 CUDA→NPU 设备映射，无需手动改 device 逻辑 |
+
+## 配套脚本
+
+- 依赖与 NPU 运行时预检：`python scripts/validate_diffsbdd_env.py`
+
+## 参考资料
+
+- DiffSBDD 依赖与验证备注：[`references/dependency-notes.md`](references/dependency-notes.md)

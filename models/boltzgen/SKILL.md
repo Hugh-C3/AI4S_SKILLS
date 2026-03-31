@@ -1,3 +1,15 @@
+---
+name: ai-for-science-boltzgen
+description: BoltzGen 昇腾 NPU 迁移与复现 Skill，适用于在华为 Ascend NPU 上部署 BoltzGen 生成式蛋白设计与逆折叠流程，覆盖环境准备、权重缓存、cuEquivariance 兼容、源码适配和端到端推理验证。
+keywords:
+    - ai-for-science
+    - boltzgen
+    - protein-design
+    - inverse-folding
+    - diffusion
+    - ascend
+---
+
 # BoltzGen 昇腾 NPU 适配指南
 
  本 Skill 提供将 BoltzGen从 CUDA 迁移到昇腾 NPU 的完整步骤。
@@ -569,3 +581,11 @@ python -m pytest tests/ -v
 2. **`transfer_to_npu` 禁用 TorchScript**：`torch.jit.script` 和 `torch.jit.script_method` 会被禁用
 3. **版本配套**：torch / torch_npu / CANN Toolkit 三者版本必须严格匹配
 4. **`use_kernels`**：默认 `auto` 模式下 NPU 自动走 `npu_kernels.py` 路径；也可显式传 `--use_kernels true` 或 `--use_kernels false`
+
+## 配套脚本
+
+- 缓存权重与运行时检查：`python scripts/check_boltzgen_assets.py --cache-dir ~/.cache --check-runtime`
+
+## 参考资料
+
+- BoltzGen 运行时适配备注：[`references/runtime-notes.md`](references/runtime-notes.md)

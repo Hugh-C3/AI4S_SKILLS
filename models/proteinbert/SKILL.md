@@ -1,11 +1,13 @@
 ---
-name: proteinbert-npu
-description: >
-  将 ProteinBERT 部署到昇腾 NPU，基于 PyTorch + torch_npu 实现。涵盖 TF 权重转换、
-  PyTorch 模型重写、embedding 提取、微调训练、注意力可视化全流程。已通过 5 个
-  benchmark 精度验证（以 GPU/TF 为基线，AUC/Spearman/Accuracy 偏差均在 1.3% 以内）。
-  触发场景：部署 ProteinBERT 到 NPU、转换 ProteinBERT 权重、提取蛋白质
-  embedding、在昇腾上微调 ProteinBERT、对比 TF 与 PyTorch 输出精度。
+name: ai-for-science-proteinbert
+description: ProteinBERT 昇腾 NPU 部署与迁移 Skill，适用于将 TensorFlow 或 Keras 版 ProteinBERT 转成基于 PyTorch 与 torch_npu 的实现，覆盖权重转换、embedding 提取、微调训练、注意力可视化和 GPU 与 NPU 精度验证。
+keywords:
+  - ai-for-science
+  - proteinbert
+  - protein-language-model
+  - tensorflow
+  - pytorch
+  - ascend
 ---
 
 # ProteinBERT 昇腾 NPU 部署 Skill
@@ -228,3 +230,8 @@ diff gpu.txt npu.txt
 ```
 
 逐层对比的第一个发散点即为 bug 所在层。
+
+## 参考资料
+
+- 已有迁移细节：[`references/migration_details.md`](references/migration_details.md)
+- Benchmark 与逐层调试建议：[`references/benchmark-debug.md`](references/benchmark-debug.md)

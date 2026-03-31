@@ -1,47 +1,73 @@
-# Ascend Skills
+# AscendSkills
 
-基于AI4S模型在华为昇腾 NPU 上的迁移步骤，以 Skill 形式承载，支持 Claude Code、OpenCode、Cursor、Trae、Codex 等多种 AI 编程工具，AI Agent通过skill可以直接在环境中部署模型。
+基于AI4S模型在华为昇腾 NPU 上的迁移步骤，以 Skill 形式，支持 Claude Code、OpenCode、Cursor、Trae、Codex 等多种 AI 编程工具.
 
 ---
 
-# 手动安装
+## 仓库内容
 
-手动复制 Skill 文件：
+- `ai4s-main/`：AI for Science 总入口，负责模型路由与任务分流
+- `ai4s-profiling/`：Profiling 采集与预检
+- `models/*`：模型专属迁移与复现 skill
+- `tf-framework/*`：TensorFlow 社区版部署与 TF→PyTorch 迁移路线
+- `scripts/validate_skills.py`：SKILL frontmatter 与命名校验
+- `.claude-plugin/marketplace.json`：插件注册表
 
-**方式一：项目级安装**（推荐）
+## 安装
 
-将 Skill 复制到项目根目录的 `.agents/skills/` 下：
+### 项目级安装
+
+将整套 AI for Science skill 目录复制到项目根目录的 `.agents/skills/` 下：
 
 ```bash
-# 克隆仓库
-git clone https://gitcode.com/AI4Science/AscendSkills.git
-
-# 复制需要的 Skill 到项目目录
-cp -r skills/folder your-project/.agents/skills/
+git clone <your-ascendskills-repo>
+cp -r AscendSkills/ai4s-main AscendSkills/ai4s-profiling \
+    AscendSkills/models AscendSkills/tf-framework \
+    your-project/.agents/skills/
 ```
 
-**方式二：全局安装**
+### 只安装单个子 skill
 
-将 Skill 复制到对应 AI Agent的全局 Skills 目录。各平台安装位置请参考官方文档：
+```bash
+cp -r AscendSkills/models/boltz2 your-project/.agents/skills/
+```
 
-| 平台 | 文档链接 |
-|------|--------|
-| OpenCode | https://opencode.ai/docs/zh-cn/skills/ |
-| Cursor | https://cursor.com/cn/docs/context/skills |
-| Claude Code | https://code.claude.com/docs/zh-CN/skills |
-| Trae | https://docs.trae.cn/ide/skills |
-| Codex | https://developers.openai.com/codex/skills |
+## Skill 列表
 
-## Skill 工作原理
+| Skill | 类别 | 描述 |
+|-------|------|------|
+| [ai-for-science](ai4s-main/SKILL.md) | 开发 | AI for Science 总入口：负责 Profiling 采集、模型迁移、TensorFlow/Keras 路线选择，并分流到对应子 skill。 |
+| [ai4s-profiling](ai4s-profiling/SKILL.md) | 分析 | Profiling 采集、环境预检与分析前检查清单。 |
+| [ai4s-basic](models/ai4s-basic/SKILL.md) | 开发 | 未沉淀模型的通用昇腾迁移流程。 |
+| [boltz2](models/boltz2/SKILL.md) | 开发 | Boltz2 蛋白结构预测迁移与复现。 |
+| [boltzgen](models/boltzgen/SKILL.md) | 开发 | BoltzGen 生成式蛋白设计迁移。 |
+| [deepfri](models/deepfri/SKILL.md) | 开发 | DeepFRI 的 TF→PyTorch 改写与 NPU 验证。 |
+| [deepfri-tf-npu](models/deepfri-tf-npu/SKILL.md) | 开发 | DeepFRI 保留 TensorFlow 运行时的 NPU 适配。 |
+| [diffsbdd](models/diffsbdd/SKILL.md) | 开发 | DiffSBDD 扩散药物设计模型迁移。 |
+| [generator](models/generator/SKILL.md) | 开发 | GENERator DNA 序列生成模型迁移。 |
+| [goedel-prover](models/goedel-prover/SKILL.md) | 开发 | Goedel-Prover 的 vLLM + Lean 4 昇腾迁移。 |
+| [oligoformer](models/oligoformer/SKILL.md) | 开发 | OligoFormer 与 RNA-FM 依赖适配。 |
+| [proteinbert](models/proteinbert/SKILL.md) | 开发 | ProteinBERT 权重转换、embedding 与微调。 |
+| [ascend-tf-community](tf-framework/ascend-tf-community/SKILL.md) | 开发 | TensorFlow 社区版在 Ascend 上的环境与构建指南。 |
+| [tf-to-pytorch](tf-framework/tf-to-pytorch/SKILL.md) | 开发 | TensorFlow/Keras 项目向 PyTorch + torch_npu 的迁移方法。 |
 
-Skills 采用渐进式披露策略，以高效管理上下文：
+## 目录结构
 
-1. 发现阶段：仅加载 name 和 description（约100个tokens），提供基本信息。
+```text
+AscendSkills/
+├── ai4s-main/
+├── ai4s-profiling/
+├── models/
+└── tf-framework/
+├── scripts/validate_skills.py
+├── .claude-plugin/marketplace.json
+└── AGENTS.md
+```
 
-2. 激活阶段：当技能被触发时，加载完整的 SKILL.md 内容，提供详细说明。
+## 校验
 
-3. 按需加载：在需要时，动态加载 references/ 和 scripts/ 中的详细文档。
+```bash
+python3 scripts/validate_skills.py
+```
 
-这一设计避免了将无关信息占满上下文窗口，同时确保在需要时能够获取完整的技能知识。
-
----
+GitHub Actions 工作流位于 `.github/workflows/validate-skills.yml`。

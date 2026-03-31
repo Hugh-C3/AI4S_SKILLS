@@ -1,17 +1,13 @@
 ---
-name: deepfri-tf-npu-migrate
-description: >
-  DeepFRI (Deep Functional Residue Identification) TensorFlow 原生昇腾 NPU 迁移
-  部署 Skill。不经过 TF→PyTorch 转换，直接使用 TF 2.6.5 + npu_device 插件
-  在 Ascend910 上运行推理。涵盖 aarch64 TF 源码编译、tfplugin 安装、
-  代码适配、模型加载、CNN/GCN 推理及 CPU↔NPU 精度验证全流程。
-  CNN 模型 cosine_sim > 0.999，EC 模型 max_diff < 4e-3。
-  当用户提到 DeepFRI TF版迁移、DeepFRI TensorFlow NPU、
-  蛋白质功能预测昇腾TF 时触发。
-metadata:
-  short-description: DeepFRI TF 原生昇腾 NPU 迁移
-  category: NPU-Migration
-  tags: [ascend, npu, deepfri, protein, gcn, cnn, tensorflow, npu_device]
+name: ai-for-science-deepfri-tf-npu
+description: DeepFRI TensorFlow 原生昇腾 NPU 迁移 Skill，适用于不做 TF 到 PyTorch 转换、而是直接使用 TensorFlow 2.6.5 与 npu_device 在华为 Ascend 上运行 DeepFRI 的场景，覆盖源码编译、tfplugin 安装、代码适配、推理与 CPU 对比验证。
+keywords:
+  - ai-for-science
+  - deepfri
+  - tensorflow
+  - npu_device
+  - tf-community
+  - ascend
 ---
 
 # DeepFRI TensorFlow 原生昇腾 NPU 迁移 Skill
@@ -309,3 +305,7 @@ BatchNorm 使用 `moving_mean/moving_variance` 而非批统计量，NPU 上行�
 ## 依赖的 Skill
 
 - `ascend-tf-community`：通用昇腾 TF Community 迁移手册（TF 编译、tfplugin 安装流程）
+
+## 参考资料
+
+- DeepFRI TensorFlow 原生运行检查表：[`references/tf-runtime-checklist.md`](references/tf-runtime-checklist.md)

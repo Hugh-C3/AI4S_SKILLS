@@ -1,15 +1,13 @@
 ---
-name: deepfri-ascend-npu
-description: >
-  DeepFRI (Deep Functional Residue Identification) TensorFlow→PyTorch 转换
-  及昇腾 NPU 迁移部署 Skill。涵盖环境搭建、TF 模型分析、PyTorch 重写、
-  权重逐层映射、NPU 推理、精度验证全流程。
-  CNN 模型（序列输入）在 Ascend910 上精度与官网完全一致（diff < 1e-4）。
-  当用户提到 DeepFRI、蛋白质功能预测、GCN蛋白质、NPU迁移DeepFRI 时触发。
-metadata:
-  short-description: DeepFRI TF→PyTorch 昇腾 NPU 迁移
-  category: NPU-Migration
-  tags: [ascend, npu, deepfri, protein, gcn, cnn, tensorflow, pytorch, lstm]
+name: ai-for-science-deepfri
+description: DeepFRI 的 TensorFlow 到 PyTorch 转换与昇腾 NPU 迁移 Skill，适用于蛋白质功能预测场景下的 TF 模型分析、PyTorch 重写、权重逐层映射、NPU 推理与精度验证，尤其适合需要在 Ascend 上运行 DeepFRI CNN 或 GCN 路径时使用。
+keywords:
+  - ai-for-science
+  - deepfri
+  - protein-function
+  - tensorflow
+  - pytorch
+  - ascend
 ---
 
 # DeepFRI 昇腾 NPU 迁移 Skill
@@ -100,10 +98,10 @@ f.close()
 
 ### Step 5：部署 PyTorch 模型文件 & 转换权重
 
-将本 Skill 的 `references/` 目录下的文件复制到 DeepFRI 仓库对应位置：
+将本 Skill 的 `scripts/` 目录下的文件复制到 DeepFRI 仓库对应位置：
 
 ```bash
-SKILL_DIR=~/.kerminal/skills/deepfri/references
+SKILL_DIR=/path/to/AscendSkills/models/deepfri/scripts
 REPO_DIR=/path/to/DeepFRI   # 替换为实际路径
 
 # 复制 PyTorch 模型文件到 deepfrier 包内
@@ -125,16 +123,16 @@ python convert_weights.py
 # 生成 trained_models/pytorch/*.pt
 ```
 
-**references 目录文件清单：**
+**scripts 目录文件清单：**
 
 | 文件 | 目标位置 |
 |------|---------|
-| `references/torch_layers.py` | `deepfrier/torch_layers.py` |
-| `references/torch_model.py` | `deepfrier/torch_model.py` |
-| `references/torch_predictor.py` | `deepfrier/torch_predictor.py` |
-| `references/convert_weights.py` | `convert_weights.py` |
-| `references/predict_npu.py` | `predict_npu.py` |
-| `references/verify_accuracy.py` | `verify_accuracy.py` |
+| `scripts/torch_layers.py` | `deepfrier/torch_layers.py` |
+| `scripts/torch_model.py` | `deepfrier/torch_model.py` |
+| `scripts/torch_predictor.py` | `deepfrier/torch_predictor.py` |
+| `scripts/convert_weights.py` | `convert_weights.py` |
+| `scripts/predict_npu.py` | `predict_npu.py` |
+| `scripts/verify_accuracy.py` | `verify_accuracy.py` |
 
 ### Step 6：NPU 推理
 
@@ -337,3 +335,7 @@ def forward(self, seq):
   在深层 MultiGraphConv 中会出现数值放大。如需 GCN 功能，建议使用官网 CPU 版模型
 - CNN `padding='same'` 对偶数 kernel size 会有 PyTorch 警告，不影响精度
 - Ascend910 不支持 fp64，torch_npu 自动降级为 fp32，不影响本模型
+
+## 参考资料
+
+- DeepFRI 权重转换与精度对齐清单：[`references/weight-conversion-checklist.md`](references/weight-conversion-checklist.md)

@@ -1,13 +1,13 @@
 ---
-name: oligoformer-npu-migrate
-description: >
-  OligoFormer 昇腾 NPU 迁移 Skill。将 OligoFormer（基于 PyTorch Transformer 的
-  siRNA 效能预测模型）从 CUDA 迁移到华为昇腾 NPU（Ascend910 系列）。
-  涵盖环境搭建、RNA-FM 依赖安装、代码适配及推理验证全流程。
-metadata:
-  short-description: OligoFormer siRNA 预测模型昇腾 NPU 迁移手册
-  category: NPU-Migration
-  tags: [ascend, npu, migration, oligoformer, sirna, pytorch, transformer]
+name: ai-for-science-oligoformer
+description: OligoFormer 昇腾 NPU 迁移 Skill，适用于将基于 PyTorch Transformer 的 siRNA 效能预测模型迁移到华为 Ascend NPU，覆盖环境搭建、RNA-FM 依赖安装、代码适配、推理验证与可选训练流程。
+keywords:
+  - ai-for-science
+  - oligoformer
+  - sirna
+  - rna-fm
+  - pytorch
+  - ascend
 ---
 
 # OligoFormer 昇腾 NPU 迁移 Skill
@@ -82,7 +82,7 @@ cd /home/show/OligoFormer
 # 下载打包好的 RNA-FM（含预训练权重）
 wget 'https://cloud.tsinghua.edu.cn/f/46d71884ee8848b3a958/?dl=1' -O RNA-FM.tar.gz
 tar -zxf RNA-FM.tar.gz
-
+```
 
 ### 5. 验证 torch_npu 可用
 
@@ -197,3 +197,11 @@ python scripts/main.py --datasets Hu Mix --cuda 0 --learning_rate 0.0001 \
 | `RNA-FM/setup.py` | 放宽依赖版本约束 |
 | `scripts/RNA-FM.sh` | source CANN 环境 + 使用 conda Python 路径 |
 | `scripts/RNA-FM-features.sh` | source CANN 环境 + 使用 conda Python 路径 |
+
+## 配套脚本
+
+- OligoFormer 与 RNA-FM 预检：`python scripts/validate_oligoformer_env.py --rna-fm-path /path/to/RNA-FM`
+
+## 参考资料
+
+- OligoFormer 与 RNA-FM 集成说明：[`references/rna-fm-integration.md`](references/rna-fm-integration.md)
