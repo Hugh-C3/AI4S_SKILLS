@@ -1,10 +1,13 @@
 ---
 name: ai-for-science-goedel-prover
 description: Goedel-Prover 昇腾 NPU 迁移 Skill，适用于将基于 vLLM 的 Lean 4 自动定理证明模型从 CUDA 迁移到华为 Ascend 910 系列，覆盖环境搭建、vLLM-Ascend 安装、Lean 4 构建和推理验证全流程。
-metadata:
-  short-description: Goedel-Prover 昇腾 NPU 迁移手册
-  category: NPU-Migration
-  tags: [ascend, npu, migration, vllm, lean4, theorem-proving]
+keywords:
+    - ai-for-science
+    - goedel-prover
+    - vllm
+    - lean4
+    - theorem-proving
+    - ascend
 ---
 
 # Goedel-Prover 昇腾 NPU 迁移 Skill
