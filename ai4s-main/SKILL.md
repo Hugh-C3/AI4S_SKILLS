@@ -1,5 +1,5 @@
 ---
-name: ai-for-science-ai4s-main
+name: ai4s-main
 description: AI for Science 昇腾 NPU 总入口 Skill，用于在用户只给出 AI for Science 需求、模型名、TensorFlow/Keras 项目或性能采集诉求时，判断应该进入 Profiling 采集、模型迁移或 TF 框架三条路线，并分流到对应子 skill。
 keywords:
   - ai-for-science
