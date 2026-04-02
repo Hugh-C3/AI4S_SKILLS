@@ -27,7 +27,8 @@
         "./models/proteinbert",
         "./tf-framework/ascend-tf-community",
         "./tf-framework/tf-to-pytorch",
-        "./ai4s-profiling"
+        "./ai4s-profiling",
+        "./ai4s-perf-tuning"
       ]
     }
   ]
