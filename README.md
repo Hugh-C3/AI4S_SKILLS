@@ -8,6 +8,7 @@
 
 - `ai4s-main/`：AI for Science 总入口，负责模型路由与任务分流
 - `ai4s-profiling/`：Profiling 采集与预检
+- `ai4s-perf-tuning/`：通用性能调优（调度优化、OS 优化、编译优化）
 - `models/*`：模型专属迁移与复现 skill
 - `tf-framework/*`：TensorFlow 社区版部署与 TF→PyTorch 迁移路线
 - `.claude-plugin/marketplace.json`：唯一的 skill 注册表与加载清单
@@ -35,6 +36,7 @@ cp -r AscendSkills/models/boltz2 your-project/.agents/skills/
 
 - 入口与路由：[`ai4s-main/SKILL.md`](ai4s-main/SKILL.md)
 - Profiling：[`ai4s-profiling/SKILL.md`](ai4s-profiling/SKILL.md)
+- 性能调优：[`ai4s-perf-tuning/SKILL.md`](ai4s-perf-tuning/SKILL.md)
 - 模型专属技能：查看 [`models/`](models)
 - TensorFlow 路线技能：查看 [`tf-framework/`](tf-framework)
 - 完整 skill 清单、注册路径和加载顺序以 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) 为准
@@ -45,6 +47,7 @@ cp -r AscendSkills/models/boltz2 your-project/.agents/skills/
 AscendSkills/
 ├── ai4s-main/
 ├── ai4s-profiling/
+├── ai4s-perf-tuning/
 ├── models/
 ├── tf-framework/
 ├── .claude-plugin/marketplace.json
