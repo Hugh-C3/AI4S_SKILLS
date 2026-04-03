@@ -28,6 +28,9 @@ keywords:
 
 2. **渐进式调优**：建议按"流水优化 → 绑核优化 → tcmalloc 替换"的顺序逐项开启，
    每次只变更一个配置，观察性能变化后再叠加下一项，方便定位收益来源。
+   **如果某项优化叠加后性能不升反降，应将其去掉，用剩余项的组合重新测试，
+   找到最优子集**。例如：若三项全开后发现绑核导致性能下降，应去掉绑核，
+   单独测试"流水优化 + tcmalloc"的组合效果。
 
 3. **编译优化为进阶手段**：通用调优手段（第 1–3 节）完成后，主动询问用户是否愿意
    进一步做编译优化。编译优化需要从源码重新编译 Python / PyTorch / torch_npu，
@@ -148,6 +151,9 @@ lscpu
 - 虚拟机（Docker 等）中 NUMA 拓扑可能与物理机不一致，建议根据实际映射关系自定义绑核范围。
 - 绑核特性触发时机较后，一般会**覆盖**外界的绑核设置（如 `taskset`）。
 - 对 CPU 瓶颈的模型有较大提升，对 NPU 瓶颈的模型能保证性能持平。
+- **对 vLLM 等自带多进程/多线程调度的推理框架，绑核可能产生负优化**，
+  因为强制绑核会限制框架自身的线程并行度和 worker 进程调度灵活性。
+  此类场景建议先单独测试绑核效果，确认有正向收益后再保留。
 - 详细说明见[绑核优化文档](https://www.hiascend.com/document/detail/zh/Pytorch/600/ptmoddevg/trainingmigrguide/performance_tuning_0059.html)。
 
 ---
@@ -229,23 +235,28 @@ ldd $(which python)
 
 ### 4.1 推荐组合配置
 
-以下是一组通用的推荐环境变量组合，可在启动训练脚本前统一设置：
+以下为候选优化项，**需根据逐项测试结果选择最优子集**，
+不建议盲目全部开启——某些项在特定场景下可能产生负优化。
 
 ```bash
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
 
-# 流水优化
+# 流水优化（通常有正向收益）
 export TASK_QUEUE_ENABLE=2
 
-# CPU 绑核（粗粒度）
-export CPU_AFFINITY_CONF=1
+# CPU 绑核（粗粒度）—— 需先单独验证效果，对 vLLM 等推理框架可能负优化
+# export CPU_AFFINITY_CONF=1
 
 # tcmalloc（路径按实际替换）
 export LD_PRELOAD="$LD_PRELOAD:/usr/local/lib/lib/libtcmalloc.so"
 
-# 启动训练
+# 启动训练/推理
 python train.py
 ```
+
+> **负优化回退**：如果三项全开后总体性能不如预期，应逐项去掉效果不佳的优化，
+> 重新测试剩余组合。例如实测中"流水优化 + tcmalloc"（不绑核）的组合
+> 往往优于三项全开的效果。
 
 ### 4.2 对比指标
 
@@ -533,7 +544,7 @@ bash ci/build.sh --python=3.8 --enable_lto --enable_pgo=2
 | 优化项 | 环境变量 / 方式 | 适用场景 | 风险 |
 |--------|----------------|----------|------|
 | 流水优化 | `TASK_QUEUE_ENABLE=2` | host-bound 网络 | 内存峰值上升 |
-| 粗粒度绑核 | `CPU_AFFINITY_CONF=1` | CPU 瓶颈模型 | 需确认 NUMA 拓扑 |
+| 粗粒度绑核 | `CPU_AFFINITY_CONF=1` | CPU 瓶颈模型 | 需确认 NUMA 拓扑；vLLM 等推理框架可能负优化 |
 | 细粒度绑核 | `CPU_AFFINITY_CONF=2` | CPU 瓶颈 + 核间切换 | 同上 |
 | tcmalloc | `LD_PRELOAD=...libtcmalloc.so` | 频繁内存分配 | 需安装 gperftools |
 | Python 编译优化 | 毕昇编译器 + `--with-lto --enable-optimizations` | 所有场景 | 需从源码重编 Python |
