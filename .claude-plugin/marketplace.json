@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "ascendskills-ai-for-science",
   "version": "1.0.0",
-  "description": "AI for Science skill set for Huawei Ascend NPU, focused on profiling, model migration, TensorFlow route selection, and model-specific deployment workflows.",
+  "description": "AI for Science skill set for Huawei Ascend NPU, focused on precision alignment, profiling, performance tuning, model migration, TensorFlow route selection, and model-specific deployment workflows.",
   "owner": {
     "name": "Ascend AI Coding",
     "email": "ascend-ai-coding@example.com"
@@ -10,11 +10,12 @@
   "plugins": [
     {
       "name": "ai-for-science",
-      "description": "AI for Science skill set for Huawei Ascend NPU. Includes a main routing skill for profiling collection, model migration, and TensorFlow route selection, plus specialized leaf skills for Boltz2, BoltzGen, DeepFRI, DiffSBDD, GENERator, Goedel-Prover, OligoFormer, ProteinBERT, TensorFlow Community deployment, TF-to-PyTorch conversion, and torch_npu profiling workflows.",
+      "description": "AI for Science skill set for Huawei Ascend NPU. Includes a main routing skill for precision alignment, profiling collection, performance tuning, model migration, and TensorFlow route selection, plus specialized leaf skills for Boltz2, BoltzGen, DeepFRI, DiffSBDD, GENERator, Goedel-Prover, OligoFormer, ProteinBERT, TensorFlow Community deployment, TF-to-PyTorch conversion, and torch_npu profiling/performance-tuning workflows.",
       "source": "./",
       "strict": false,
       "skills": [
         "./ai4s-main",
+        "./ai4s-precision-alignment",
         "./models/ai4s-basic",
         "./models/boltz2",
         "./models/boltzgen",
